@@ -48,6 +48,15 @@ def try_click(page, selectors, timeout=4000):
     return False
 
 
+def diag(page):
+    try:
+        print("URL:", page.url)
+        print("TITULO:", page.title())
+        print("TEXTO:", page.inner_text("body", timeout=5000)[:500].replace("\n", " | "))
+    except Exception as e:
+        print("diag falhou:", e)
+
+
 PCT_RE = r"90\s?%[\s\S]{0,40}?R\$\s?(\d{1,3})(?:,\d{2})?"
 
 
@@ -80,7 +89,7 @@ def set_address(page):
     ])
     page.wait_for_timeout(1500)
     box = page.locator("input[placeholder*='endereço' i], input[type='search'], input[type='text']").first
-    box.fill(ADDRESS)
+    box.fill(ADDRESS, timeout=15000)
     page.wait_for_timeout(3000)
     try_click(page, ["[role='option']", "li[role='option']", "ul li button", "ul li"])
     page.wait_for_timeout(2500)
@@ -122,8 +131,11 @@ def main():
         try:
             set_address(page)
             cards = collect(page)
+            if not cards:
+                diag(page)
         except Exception as e:
             print("ERRO:", e)
+            diag(page)
         finally:
             try:
                 page.screenshot(path="debug.png", full_page=False)
